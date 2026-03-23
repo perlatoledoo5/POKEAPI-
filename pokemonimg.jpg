@@ -1,0 +1,86 @@
+function getPokemons(){
+    fetch('https://pokeapi.co/api/v2/pokemon/charmander')
+        .then(response => response.json())
+        .then(json => console.log(json));
+}
+
+async function  getPokemonswait() {
+    respuesta = await fetch ('https://pokeapi.co/api/v2/pokemon');
+    data = respuesta.json();
+    return data;
+    
+}
+
+function requestPokemons(){
+    getPokemonswait().then(data => mostrarLista(data.results));
+}
+
+
+//buscar los pokes
+function buscarpokemon(){
+    pokemonn = document.getElementById("pokemonn").value;
+    link = "https://pokeapi.co/api/v2/pokemon/";
+
+
+        if (pokemonn === "") {
+        mostrarError("Escribe el nombre de un POKEMON ");
+        return;
+    }
+
+    document.getElementById("resultado").style.display = "block";
+    document.getElementById("error-msg").style.display = "none";
+
+    fetch(link + pokemonn)
+        .then(response => {
+            if (!response.ok) {
+                throw new Error("No encontrado");
+            }
+            return response.json();
+        })
+        .then(json => verDatos(json))
+        .catch(error => mostrarError("Verifica el nombre del pokemon, intenta de nuevo."));
+}
+function verDatos(pokedata) {
+    console.log(pokedata['sprites']['front_default']);
+    console.log("el pokemon pesa: " + pokedata['weight']);
+    console.log("el pokemon se llama: " + pokedata['name']);
+    console.log("el pokemon mide: " + pokedata['height']);
+
+    document.getElementById("imagen").src = pokedata['sprites']['front_default'];
+    document.getElementById("nombre").textContent = pokedata['name'];
+    document.getElementById("tipo").textContent = pokedata['types'][0]['type']['name'];
+    document.getElementById("peso").textContent = pokedata['weight'];
+    document.getElementById("altura").textContent = pokedata['height'];
+    document.getElementById("habilidades").textContent = pokedata['abilities'][0]['ability']['name'];
+}
+//clasee, oracion que diga: el pokemon se llama, mide pies, y pesa lbs, en consola que diga esa info 
+
+
+// Aaqui agregue esto a lo que ya teniamos que habiamos realizado en clase 
+function mostrarLista(lista) {
+    let contenedor = document.getElementById("lista-pokemons");
+    contenedor.innerHTML = "";
+
+    for (let i = 0; i < lista.length; i++) {
+        let nombre = lista[i]['name'];
+        let btn = document.createElement("button");
+        btn.className = "btn-lista";
+        btn.textContent = nombre;
+        btn.onclick = function() {
+            document.getElementById("pokemonn").value = nombre;
+            buscarpokemon();
+        };
+        contenedor.appendChild(btn);
+    }
+}
+
+function mostrarError(mensaje) {
+  document.getElementById("resultado").style.display = "block";
+    let errDiv = document.getElementById("error-msg");
+    errDiv.textContent = mensaje;
+    errDiv.style.display = "block";
+}
+
+window.onload = function() {
+    requestPokemons();
+};
